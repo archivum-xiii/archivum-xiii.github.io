@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171410">
+    <meta name="robots" content="noindex, nofollow">
+    <title>ARCHIVUM XIII | Societas Arcana</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold: #b99b62;
+            --gold-light: #d5bb86;
+            --muted: #a99a80;
+            --border: #655238;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100svh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 20px;
+            background: radial-gradient(
+                ellipse at center,
+                #2b2319 0%,
+                #171410 65%,
+                #100e0b 100%
+            );
+            color: #e2d6be;
+            font-family: "EB Garamond", Georgia, serif;
+        }
+
+        .archive {
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            animation: appear 1s ease;
+        }
+
+        .society {
+            font-family: "Cinzel", Georgia, serif;
+            font-size: 13px;
+            letter-spacing: 5px;
+            color: var(--gold);
+        }
+
+        .emblem {
+            width: 100px;
+            height: 100px;
+            margin: 24px auto 12px;
+        }
+
+        h1 {
+            font-family: "Cinzel", Georgia, serif;
+            font-weight: 500;
+            font-size: clamp(29px, 8vw, 42px);
+            letter-spacing: 3px;
+            color: var(--gold-light);
+            margin: 12px 0;
+        }
+
+        .motto {
+            font-style: italic;
+            font-size: 21px;
+            color: var(--gold);
+            margin: 0;
+        }
+
+        .years {
+            font-family: "Cinzel", Georgia, serif;
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 3px;
+            margin-top: 16px;
+        }
+
+        .login {
+            position: relative;
+            margin-top: 35px;
+            padding: 30px 24px;
+            border: 1px solid var(--border);
+            background: rgba(15, 12, 9, 0.35);
+            box-shadow: 0 12px 40px #0004;
+        }
+
+        h2 {
+            font-family: "Cinzel", Georgia, serif;
+            font-size: 20px;
+            font-weight: 400;
+            color: var(--gold-light);
+            margin: 0 0 14px;
+        }
+
+        .intro {
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1.4;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            font-family: "Cinzel", Georgia, serif;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 20px;
+            background: #211c16;
+            border: 1px solid var(--border);
+            border-radius: 0;
+            color: #e2d6be;
+            font-family: inherit;
+            font-size: 19px;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        input:focus {
+            border-color: var(--gold-light);
+        }
+
+        input::placeholder {
+            color: #82745e;
+        }
+
+        button {
+            width: 100%;
+            border: 1px solid var(--gold);
+            background: #a88a53;
+            color: #171410;
+            padding: 15px 8px;
+            font-family: "Cinzel", Georgia, serif;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        button:hover {
+            background: var(--gold-light);
+        }
+
+        button:focus-visible {
+            outline: 2px solid var(--gold-light);
+            outline-offset: 4px;
+        }
+
+        #message {
+            color: var(--gold-light);
+            font-size: 17px;
+            line-height: 1.4;
+            margin: 18px 0 0;
+        }
+
+        #message:empty {
+            display: none;
+        }
+
+        footer {
+            margin-top: 28px;
+            color: #a08c68;
+            font-size: 14px;
+            letter-spacing: 1px;
+            line-height: 1.7;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .archive {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="archive">
+        <div class="society">Societas Arcana</div>
+
+        <svg class="emblem" viewBox="0 0 100 100"
+             aria-hidden="true">
+            <circle cx="50" cy="50" r="47"
+                    fill="none" stroke="#b99b62"/>
+            <circle cx="50" cy="50" r="41"
+                    fill="none" stroke="#b99b62"
+                    stroke-width=".5"/>
+
+            <defs>
+                <ellipse id="petal" cx="50" cy="29"
+                         rx="5" ry="14" fill="none"
+                         stroke="#b99b62" stroke-width="1.2"/>
+            </defs>
+
+            <use href="#petal"/>
+            <use href="#petal" transform="rotate(30 50 50)"/>
+            <use href="#petal" transform="rotate(60 50 50)"/>
+            <use href="#petal" transform="rotate(90 50 50)"/>
+            <use href="#petal" transform="rotate(120 50 50)"/>
+            <use href="#petal" transform="rotate(150 50 50)"/>
+            <use href="#petal" transform="rotate(180 50 50)"/>
+            <use href="#petal" transform="rotate(210 50 50)"/>
+            <use href="#petal" transform="rotate(240 50 50)"/>
+            <use href="#petal" transform="rotate(270 50 50)"/>
+            <use href="#petal" transform="rotate(300 50 50)"/>
+            <use href="#petal" transform="rotate(330 50 50)"/>
+
+            <circle cx="50" cy="50" r="8"
+                    fill="#b99b62"/>
+        </svg>
+
+        <h1>ARCHIVUM XIII</h1>
+        <p class="motto">Veritas numquam perit.</p>
+        <div class="years">MDCCCLXXII — MMXXVI</div>
+
+        <section class="login">
+            <h2>Vstup do archivu</h2>
+
+            <p class="intro">
+                Přístup jest vyhrazen pouze
+                oprávněným příjemcům zásilky.
+            </p>
+
+            <form id="loginForm">
+                <label for="accessId">
+                    Přístupové označení
+                </label>
+
+                <input type="text"
+                       id="accessId"
+                       placeholder="XIII–000"
+                       autocomplete="off"
+                       spellcheck="false"
+                       required>
+
+                <label for="password">
+                    Přístupové heslo
+                </label>
+
+                <input type="password"
+                       id="password"
+                       placeholder="••••••••"
+                       autocomplete="off"
+                       required>
+
+                <button type="submit">
+                    Vstoupit do archivu
+                </button>
+
+                <p id="message" role="status"></p>
+            </form>
+        </section>
+
+        <footer>
+            Archivní fond XIII<br>
+            Zpřístupněno 24. XII. 2026
+        </footer>
+    </main>
+
+    <script>
+        document.getElementById("loginForm")
+            .addEventListener("submit", function(event) {
+                event.preventDefault();
+
+                document.getElementById("message")
+                    .textContent =
+                    "Archiv se dosud připravuje ke zpřístupnění.";
+            });
+    </script>
+</body>
+</html>
