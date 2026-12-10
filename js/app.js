@@ -299,7 +299,7 @@ function renderChapterTwo(panel) {
             '<form id="protocol01"><fieldset style="border:0;padding:0;text-align:left;margin:20px 0"><legend class="chapter-text">1. Čí přítomnost na panství neodpovídá veřejně uváděným okolnostem Leopoldovy smrti?</legend>' +
             ["Matthias Keller", "Viktor Weiss", "Friedrich Adler", "Eleonora von Hartenbergová"].map((name,i) =>
                 '<label class="confirmation" style="padding:8px 0"><input type="radio" name="person" value="' + i + '" required><span>' + name + '</span></label>').join('') +
-            '</fieldset><label for="arrivalTime" class="chapter-text" style="font-family:inherit;letter-spacing:0">2. V kolik hodin tato osoba skutečně dorazila na panství?</label>' +
+            '</fieldset><label for="arrivalTime" class="chapter-text" style="font-family:inherit;letter-spacing:0">2. Který časový údaj v dochovaných písemnostech prokazuje tuto nesrovnalost?</label>' +
             '<input id="arrivalTime" type="text" placeholder="HH:MM" autocomplete="off" required>' +
             '<button type="submit">Ověřit protokol</button><p id="message" role="status"></p></form>' +
             '<details style="margin:20px 0;text-align:left"><summary style="cursor:pointer;color:var(--gold-light);padding:10px">Vyžádat nápovědu</summary><p class="chapter-text">Porovnejte čas příjezdu lékaře uvedený v novinovém článku se záznamy v knize příjezdů na panství.</p></details>' +
