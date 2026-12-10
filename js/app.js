@@ -406,8 +406,8 @@ function chapterThreeDocuments() {
         '<table style="width:100%;border-collapse:collapse;font-size:0.9em"><thead><tr><th>Ozn.</th><th>Popis</th><th>Uvedení do užívání</th></tr></thead><tbody>' +
         '<tr><td>01</td><td>Květinový znak společnosti bez číslice</td><td>1872</td></tr>' +
         '<tr><td>02</td><td>Květinový znak společnosti s číslicí 02</td><td>28. prosince 1896</td></tr></tbody></table>' +
-        '<p>Každá listina opatřena budiž evidenční pečetí v den svého vyhotovení. Dodatečné opatřování již evidovaných listin novou pečetí jest nepřípustné.</p>' +
-        '<p>Pečetidlo s označením 02 bylo vyhotoveno a společnosti předáno dne 28. prosince 1896.</p>' +
+        '<h4 style="margin-top:24px;border-top:1px solid #aa9875;padding-top:12px">Ustanovení o evidenčním pečetění listin</h4><p>Každá listina opatřena budiž evidenční pečetí v den svého vyhotovení. Dodatečné opatřování již evidovaných listin novou pečetí jest nepřípustné.</p>' +
+        '<h4 style="margin-top:24px;border-top:1px solid #aa9875;padding-top:12px">Záznam o výměně pečetidla ze dne 28. prosince 1896</h4><p>Pečetidlo s označením 02 bylo vyhotoveno a společnosti předáno dne 28. prosince 1896.</p>' +
         '<p>Původní pečetidlo bylo vyřazeno z užívání dne 28. prosince 1896 z důvodu jeho poškození.</p>' +
         '<p>Nové pečetidlo převzal téhož dne Friedrich Adler.</p>') +
         archiveDocument("B–04", "Výpis z evidence majetkových převodů",
