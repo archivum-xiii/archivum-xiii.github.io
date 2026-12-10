@@ -396,10 +396,14 @@ function archiveDocument(id, name, content) {
 function chapterThreeDocuments() {
     const amounts = chapterThreeAmounts(game.playerId);
     const rows = [
-        ["14. 5. 1888", "M–1888/12", "Anton Müller"],
-        ["9. 9. 1890", "M–1890/31", "Josef Richter"],
-        ["17. 3. 1893", "M–1893/08", "Marie Hoffmannová"],
-        ["22. 6. 1895", "M–1895/24", "Karl Weber"]
+        ["14. 5. 1888", "M–1888/12", "Anton Müller", "Friedrich Adler", "Orná půda u Hartenhofu", amounts[0]],
+        ["21. 8. 1889", "M–1889/19", "Franz Neumann", "Josef Richter", "Lesní pozemek", 1600],
+        ["9. 9. 1890", "M–1890/31", "Josef Richter", "Friedrich Adler", "Obytný dům s dvorem", amounts[1]],
+        ["12. 4. 1891", "M–1891/09", "Anna Schwarzová", "Karl Weber", "Zahrada s ovocným sadem", 950],
+        ["17. 3. 1893", "M–1893/08", "Marie Hoffmannová", "Friedrich Adler", "Právo k peněžité pohledávce", amounts[2]],
+        ["6. 11. 1893", "M–1893/26", "Emil Fischer", "Viktor Weiss", "Stavební parcela", 1450],
+        ["22. 6. 1895", "M–1895/24", "Karl Weber", "Friedrich Adler", "Hospodářská usedlost", amounts[3]],
+        ["18. 8. 1896", "M–1896/18", "Anton Müller", "Franz Neumann", "Louka při obecní cestě", 720]
     ];
     return archiveDocument("B–03", "Evidence archivních pečetidel",
         '<div style="text-align:center">SOCIETAS ARCANA</div><h3>EVIDENCE ARCHIVNÍCH PEČETIDEL</h3>' +
@@ -411,17 +415,18 @@ function chapterThreeDocuments() {
         '<p>Původní pečetidlo bylo vyřazeno z užívání dne 28. prosince 1896 z důvodu jeho poškození.</p>' +
         '<p>Nové pečetidlo převzal téhož dne Friedrich Adler.</p>') +
         archiveDocument("B–04", "Výpis z evidence majetkových převodů",
-            '<div style="text-align:center">SOCIETAS ARCANA</div><h3>VÝPIS Z EVIDENCE MAJETKOVÝCH PŘEVODŮ</h3><p>Období 1888–1896</p>' +
+            '<div style="text-align:center">SOCIETAS ARCANA</div><h3>VÝPIS Z EVIDENCE MAJETKOVÝCH PŘEVODŮ</h3><p>Období 1888–1896</p><p>Ve výpisu zaznamenány jsou změny v osobách oprávněných k uvedenému majetku dle listin chovaných v archivu. Hodnota uvedená při každé položce značí ocenění převáděného majetku, nikoli výši zaplacené kupní ceny.</p>' +
             rows.map((row, i) => '<section style="border-top:1px solid #aa9875;padding:12px 0">' +
                 '<strong>' + row[0] + '</strong> · ' + row[1] +
                 '<br>Původní oprávněná osoba: ' + row[2] +
-                '<br>Nová oprávněná osoba: Friedrich Adler' +
-                '<br>Hodnota převodu: ' + amounts[i].toLocaleString("cs-CZ") + ' zl.</section>').join('') +
+                '<br>Nová oprávněná osoba: ' + row[3] +
+                '<br>Předmět převodu: ' + row[4] +
+                '<br>Hodnota majetku: ' + row[5].toLocaleString("cs-CZ") + ' zl.</section>').join('') +
             '<p>Veškeré uvedené převody byly zpracovány notářem Friedrichem Adlerem.</p>') +
         archiveDocument("B–05", "Soukromá poznámka Leopolda von Hartenberga",
             '<p style="text-align:right">Dne 19. října 1896</p>' +
             '<p>Při prohlídce majetkových listin shledal jsem několik nesrovnalostí, jež nelze pokládati za pouhou nedbalost.</p>' +
-            '<p>Podpisy na některých písemnostech neodpovídají podpisům chovaným v našem archivu. Zvláštní pozornosti zasluhuje skutečnost, že ve všech dotčených případech připadl majetkový prospěch téže osobě.</p>' +
+            '<p>Podpisy původních oprávněných osob na některých písemnostech neodpovídají podpisům chovaným v našem archivu. Mám důvodné podezření, že dotčený majetek byl převeden bez vědomí a svolení jeho dosavadních držitelů. Zvláštní pozornosti zasluhuje skutečnost, že všechny listiny, v nichž jako nová oprávněná osoba vystupuje jeden a týž příjemce opakovaně, vykazují tyto nesrovnalosti. U ostatních převodů jsem podobných závad neshledal.</p>' +
             '<p>Prozatím nepokládám za vhodné sdělovati svá podezření ostatním členům společnosti.</p><p>O pomoc požádám Kellera.</p><p style="text-align:right"><i>L. von H.</i></p>');
 }
 
@@ -470,7 +475,7 @@ function renderChapterThree(panel) {
         const hints = [
             "Věnujte pozornost nejen obsahu obou závětí, ale také jejich archivním pečetím.",
             "Porovnejte datum sepsání závětí s datem uvedení jednotlivých pečetidel do užívání.",
-            "Prozkoumejte, komu připadl majetek při všech podezřelých převodech."
+            "V Leopoldově soukromé poznámce hledejte společný znak podezřelých převodů. Sečtěte pouze hodnoty majetku, který připadl tomuto příjemci."
         ];
         const hintButton = document.getElementById("nextHint02");
         function showHints() {
