@@ -45,6 +45,7 @@ function loadProgress() {
 }
 
 function renderChapter() {
+    document.getElementById("gameMenu").hidden = false;
     const panel = document.querySelector(".login");
 
     if (game.chapter === 1) {
@@ -181,3 +182,39 @@ document.getElementById("loginForm")
 if (loadProgress()) {
     renderChapter();
 }
+
+const menuToggle =
+    document.getElementById("menuToggle");
+
+const menuDropdown =
+    document.getElementById("menuDropdown");
+
+menuToggle.addEventListener("click", () => {
+    menuDropdown.hidden = !menuDropdown.hidden;
+
+    menuToggle.setAttribute(
+        "aria-expanded",
+        String(!menuDropdown.hidden)
+    );
+});
+
+document.addEventListener("click", (event) => {
+    if (!document.getElementById("gameMenu")
+        .contains(event.target)) {
+        menuDropdown.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+    }
+});
+
+document.getElementById("restartGame")
+    .addEventListener("click", () => {
+        const confirmed = window.confirm(
+            "Opravdu chcete začít znovu? " +
+            "Veškerý dosavadní postup bude vymazán."
+        );
+
+        if (confirmed) {
+            localStorage.removeItem(STORAGE_KEY);
+            window.location.reload();
+        }
+    });
