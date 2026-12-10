@@ -426,7 +426,7 @@ function chapterThreeDocuments() {
         archiveDocument("B–05", "Soukromá poznámka Leopolda von Hartenberga",
             '<p style="text-align:right">Dne 19. října 1896</p>' +
             '<p>Při prohlídce majetkových listin shledal jsem několik nesrovnalostí, jež nelze pokládati za pouhou nedbalost.</p>' +
-            '<p>Podpisy původních oprávněných osob na některých písemnostech neodpovídají podpisům chovaným v našem archivu. Mám důvodné podezření, že dotčený majetek byl převeden bez vědomí a svolení jeho dosavadních držitelů. Zvláštní pozornosti zasluhuje skutečnost, že všechny listiny, v nichž jako nová oprávněná osoba vystupuje jeden a týž příjemce opakovaně, vykazují tyto nesrovnalosti. U ostatních převodů jsem podobných závad neshledal.</p>' +
+            '<p>Podpisy původních oprávněných osob na některých písemnostech neodpovídají podpisům chovaným v našem archivu. Mám důvodné podezření, že dotčený majetek byl převeden bez vědomí a svolení jeho dosavadních držitelů. Povšiml jsem si však jedné zvláštní okolnosti. Ve všech případech, v nichž jsem pojal podezření na padělání podpisů, připadl majetek téže osobě. U ostatních převodů jsem podobných nesrovnalostí neshledal.</p>' +
             '<p>Prozatím nepokládám za vhodné sdělovati svá podezření ostatním členům společnosti.</p><p>O pomoc požádám Kellera.</p><p style="text-align:right"><i>L. von H.</i></p>');
 }
 
