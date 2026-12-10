@@ -197,6 +197,59 @@
                 animation: none;
             }
         }
+    .chapter-number {
+    font-family: "Cinzel", Georgia, serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    margin-bottom: 15px;
+}
+
+.chapter-text {
+    font-size: 19px;
+    line-height: 1.5;
+    color: #e2d6be;
+    text-align: left;
+    margin: 18px 0;
+}
+
+.confirmation {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 0;
+    font-family: "EB Garamond", Georgia, serif;
+    font-size: 18px;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: #e2d6be;
+    cursor: pointer;
+}
+
+.confirmation input {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: var(--gold);
+}
+
+button:disabled {
+    background: #383229;
+    border-color: #534632;
+    color: #857b69;
+    cursor: not-allowed;
+}
+
+.instruction {
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-top: 24px;
+    color: var(--gold-light);
+    font-size: 19px;
+    line-height: 1.4;
+}
+
     </style>
 </head>
 
@@ -283,15 +336,8 @@
         </footer>
     </main>
 
-    <script>
-        document.getElementById("loginForm")
-            .addEventListener("submit", function(event) {
-                event.preventDefault();
+    <script src="js/players.js"></script>
+    <script src="js/app.js"></script>
 
-                document.getElementById("message")
-                    .textContent =
-                    "Archiv se dosud připravuje ke zpřístupnění.";
-            });
-    </script>
 </body>
 </html>
