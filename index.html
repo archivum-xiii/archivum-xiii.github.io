@@ -250,10 +250,74 @@ button:disabled {
     line-height: 1.4;
 }
 
+    .game-menu {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 100;
+}
+
+.menu-toggle {
+    width: 44px;
+    height: 44px;
+    padding: 8px;
+    background: #171410;
+    color: var(--gold);
+    border: 1px solid var(--border);
+    font-size: 24px;
+    line-height: 1;
+}
+
+.menu-toggle:hover {
+    background: #302719;
+}
+
+.menu-dropdown {
+    position: absolute;
+    top: 52px;
+    right: 0;
+    width: 180px;
+    background: #211c16;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 25px #0006;
+}
+
+.menu-dropdown button {
+    background: transparent;
+    border: none;
+    color: var(--gold-light);
+    font-family: "EB Garamond", Georgia, serif;
+    font-size: 18px;
+    letter-spacing: 0;
+}
+
+.menu-dropdown button:hover {
+    background: #302719;
+}
+
+[hidden] {
+    display: none !important;
+}
+       
     </style>
 </head>
 
 <body>
+    <div class="game-menu" id="gameMenu" hidden>
+    <button class="menu-toggle"
+            id="menuToggle"
+            aria-label="Otevřít menu"
+            aria-expanded="false">
+        &#9776;
+    </button>
+
+    <div class="menu-dropdown"
+         id="menuDropdown" hidden>
+        <button id="restartGame">
+            Začít znovu
+        </button>
+    </div>
+</div>
     <main class="archive">
         <div class="society">Societas Arcana</div>
 
