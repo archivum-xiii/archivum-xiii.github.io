@@ -145,8 +145,8 @@ function renderChapter() {
             </p>
 
             <div class="instruction">
-                Vyhledejte ve své zásilce
-                dokument A–01.
+                Vyhledejte ve své zásilce:<br>
+                A–01 — Novinový výstřižek
             </div>
             <label class="confirmation">
                 <input type="checkbox" id="a01Confirmed">
@@ -458,7 +458,7 @@ function renderChapterThree(panel) {
             '<p class="chapter-text">Dne 21. prosince 1896, pouhé tři dny před svou smrtí, nechal Leopold von Hartenberg zaznamenat svou poslední vůli.</p>' +
             '<p class="chapter-text">Mezi dochovanými písemnostmi se však nacházejí dvě listiny nesoucí stejné datum a stejné archivní označení. Jejich obsah se v několika zásadních ustanoveních liší.</p>' +
             '<p class="chapter-text">Obě listiny byly nalezeny mezi dokumenty, které Matthias Keller uchovával až do roku 1926.</p>' +
-            '<div class="instruction">Vyhledejte ve své zásilce dokumenty s označením B–01 a B–02 a důkladně je prozkoumejte.</div>' +
+            '<div class="instruction">Vyhledejte ve své zásilce:<br>B–01 a B–02 — Dvě závěti Leopolda von Hartenberga<br>Důkladně obě listiny prozkoumejte.</div>' +
             '<label class="confirmation"><input type="checkbox" id="willsConfirmed"><span>Potvrzuji přečtení dokumentů B–01 a B–02.</span></label>' +
             '<button id="willsNext" disabled>Pokračovat</button>';
         const check = document.getElementById("willsConfirmed");
