@@ -38,6 +38,11 @@ function loadProgress() {
         if (saved && PLAYERS[saved.playerId] &&
             [1, 2, 3, 4, 5, 6].includes(saved.chapter)) {
             game = saved;
+            // Migrate saved progress from the original seven-screen finale.
+            if (game.chapter === 6) {
+                const phase = {will: "intro", inheritance: "envelope", mystery: "epilogue"}[game.phase];
+                if (phase) { game.phase = phase; saveProgress(); }
+            }
             return true;
         }
     } catch (error) {
@@ -362,7 +367,7 @@ function appendTestingBackButton(panel) {
             : game.chapter === 5
                 ? ["intro", "catalog", "reveal", "documents", "protocol", "testimony", "conclusion"]
                 : game.chapter === 6
-                    ? ["intro", "will", "envelope", "inheritance", "epilogue", "mystery", "closed"]
+                    ? ["intro", "envelope", "epilogue", "closed"]
                     : ["intro", "documents", "protocol", "conclusion"];
         const index = phases.indexOf(game.phase || "intro");
         if (index > 0) {
@@ -871,22 +876,15 @@ function chapterSixName(playerId) {
 
 function renderChapterSix(panel) {
     const heading = chapterTwoHeading("VI.", "Dědictví");
-    const button = (label) => '<button id="finalNext" style="margin-top:20px">' + label + '</button>';
+    const button = (label, disabled = false) => '<button id="finalNext" style="margin-top:20px"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
     const go = (phase) => document.getElementById("finalNext").addEventListener("click", () => advancePhase(phase));
     const seal = (color) => '<svg viewBox="0 0 100 100" width="90" height="90" aria-hidden="true" style="display:block;margin:24px auto"><circle cx="50" cy="50" r="46" fill="none" stroke="' + color + '"/><circle cx="50" cy="50" r="41" fill="none" stroke="' + color + '" stroke-width=".5"/>' +
         Array.from({length:12},(_,i)=>'<ellipse cx="50" cy="29" rx="5" ry="14" fill="none" stroke="' + color + '" transform="rotate(' + (i*30) + ' 50 50)"/>').join("") +
         '<circle cx="50" cy="50" r="8" fill="' + color + '"/></svg>';
     if (!game.phase || game.phase === "intro") {
         panel.innerHTML = heading +
-            '<p class="chapter-text">Vyšetřování smrti Leopolda von Hartenberga bylo úspěšně ukončeno.</p>' +
-            '<p class="chapter-text">Všechny dostupné důkazy byly prozkoumány a skutečné okolnosti zániku společnosti Societas Arcana byly objasněny.</p>' +
-            '<p class="chapter-text" style="color:var(--gold-light)">Vaše úloha však dosud není u konce.</p>' +
-            '<p class="chapter-text">V původní závěti Leopolda von Hartenberga se nacházelo ustanovení odkazující na samostatnou přílohu. Tato příloha byla Matthiasem Kellerem uchovávána odděleně od ostatních písemností.</p>' +
-            '<p class="chapter-text">Podmínky pro její zpřístupnění byly stanoveny samotným Leopoldem von Hartenbergem dne 21. prosince 1896.</p>' +
-            '<p class="chapter-text" style="text-align:center;font-style:italic">Právě jste splnili poslední z nich.</p>' + button("Zpřístupnit poslední listinu");
-        go("will");
-    } else if (game.phase === "will") {
-        panel.innerHTML = heading +
+            '<p class="chapter-text">Vyšetřování smrti Leopolda von Hartenberga bylo úspěšně ukončeno. Mezi dochovanými písemnostmi však zbývá ještě jedna listina.</p>' +
+            '<p class="chapter-text">Podmínky pro její zpřístupnění stanovil sám Leopold von Hartenberg dne 21. prosince 1896. Právě jste splnili poslední z nich.</p>' +
             '<article style="background:#e9dec6;color:#493928;padding:18px;line-height:1.45;font-size:18px;text-align:left;overflow-wrap:anywhere">' +
             '<div style="text-align:right;color:#8c302b;font-size:14px">E–01</div><div style="text-align:center">SOCIETAS ARCANA<br><small>Archivní označení: T–1896/47 – Příloha</small></div>' +
             '<h3 style="text-align:center">DŮVĚRNÁ LISTINA<br>DODATEČNÉ USTANOVENÍ POSLEDNÍ VŮLE</h3>' +
@@ -897,31 +895,28 @@ function renderChapterSix(panel) {
             '<p>Nepřísluší nikomu zkoumati důvody, pro něž jsem osobu tuto ustanovil, ani nahrazovati ji osobou jinou.</p>' +
             '<p>Nechť jest mé vůli učiněno zadost bez ohledu na dobu, jež od mého skonu uplyne.</p>' +
             '<p>Sepsáno na panství Hartenhof dne 21. prosince 1896.</p>' +
-            '<p style="text-align:right"><i>Leopold von Hartenberg</i><br>Za přítomnosti svědka:<br><i>Matthias Keller</i></p></article>' + button("Pokračovat");
+            '<p style="text-align:right"><i>Leopold von Hartenberg</i><br>Za přítomnosti svědka:<br><i>Matthias Keller</i></p></article>' +
+            '<p class="chapter-text">Po důkladném přečtení listiny přejděte k převzetí dědictví.</p>' + button("Přejít k převzetí dědictví");
         document.getElementById("heirName").textContent = chapterSixName(game.playerId);
         go("envelope");
     } else if (game.phase === "envelope") {
         panel.innerHTML = heading + seal("#a65b50") +
-            '<h3 style="color:var(--gold-light)">Oprávněný dědic</h3>' +
+            '<h3 style="color:var(--gold-light)">Vaše dědictví</h3>' +
             '<p class="chapter-text">Podmínky stanovené Leopoldem von Hartenbergem byly splněny.</p>' +
-            '<p class="chapter-text">Písemnosti a předmět, které Vám byly vyhrazeny, mohou být nyní vydány.</p>' +
             '<div class="instruction">Vyhledejte ve své zásilce:<br>E–02 — Zapečetěná obálka<br><br>Nyní smíte porušit její pečeť.</div>' +
-            '<p class="chapter-text" style="text-align:center;font-style:italic">Po sto třiceti letech.</p>' + button("Obálka otevřena");
-        go("inheritance");
-    } else if (game.phase === "inheritance") {
-        panel.innerHTML = heading + '<h3 style="color:var(--gold-light)">Vaše dědictví</h3>' +
-            '<div class="instruction">E–03 — Dědická listina</div><p class="chapter-text">Doklad o naplnění poslední vůle Leopolda von Hartenberga.</p>' +
-            '<div class="instruction">E–04 — Pamětní medailon</div><p class="chapter-text">Znak společnosti Societas Arcana a připomínka pravdy, která nebyla zapomenuta.</p>' +
-            '<p class="chapter-text">Tyto předměty již neslouží k rozluštění žádné další šifry. Náleží Vám.</p>' + button("Převzít dědictví");
-        go("epilogue");
+            '<p class="chapter-text">Otevřete obálku a důkladně si prohlédněte její obsah. Předměty uvnitř již neslouží k řešení žádné další šifry. Náleží Vám.</p>' +
+            '<label class="confirmation"><input type="checkbox" id="envelopeConfirmed"><span>Potvrzuji otevření obálky a převzetí jejího obsahu.</span></label>' +
+            button("Převzít dědictví", true);
+        const check = document.getElementById("envelopeConfirmed");
+        const next = document.getElementById("finalNext");
+        check.addEventListener("change", () => { next.disabled = !check.checked; });
+        next.addEventListener("click", () => { if (check.checked) advancePhase("epilogue"); });
     } else if (game.phase === "epilogue") {
         panel.innerHTML = heading + '<h3 style="color:var(--gold-light)">Poslední odkaz</h3>' +
             '<p class="chapter-text" style="font-style:italic">Ne každé dědictví lze vyjádřiti hodnotou majetku.</p>' +
             '<p class="chapter-text">Některá spočívají v důvěře, již jeden člověk vložil v druhého. Jiná v odvaze hledati pravdu i tam, kde ji ostatní přestali hledati.</p>' +
-            '<p class="chapter-text">Leopold von Hartenberg Vám nezanechal pouze předměty. Zanechal Vám také připomínku hodnot, jejichž význam nepomíjí ani s časem.</p>' + button("Pokračovat");
-        go("mystery");
-    } else if (game.phase === "mystery") {
-        panel.innerHTML = heading +
+            '<p class="chapter-text">Leopold von Hartenberg Vám nezanechal pouze předměty. Zanechal Vám také připomínku hodnot, jejichž význam nepomíjí ani s časem.</p>' +
+            '<div style="border-top:1px solid var(--border);margin:28px 0"></div>' +
             '<p class="chapter-text" style="text-align:center">Pravda byla odhalena.<br>Dědictví bylo předáno.</p>' +
             '<p class="chapter-text">Přesto zůstává jedna otázka, na kterou žádný z dochovaných dokumentů neposkytuje odpověď.</p>' +
             '<h3 style="color:var(--gold-light);font-style:italic;font-size:24px;margin:32px 0">Jak mohl Leopold von Hartenberg znát Vaše jméno již v roce 1896?</h3>' +
