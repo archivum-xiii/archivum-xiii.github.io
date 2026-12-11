@@ -1,4 +1,7 @@
 const STORAGE_KEY = "archivum_xiii_progress";
+// Disable before release: both test navigation controls.
+const TESTING_ENABLED = true;
+const TESTING_MODE = TESTING_ENABLED && new URLSearchParams(window.location.search).get("admin") === "1";
 
 let game = {
     playerId: null,
@@ -33,7 +36,7 @@ function loadProgress() {
         );
 
         if (saved && PLAYERS[saved.playerId] &&
-            [1, 2, 3, 4, 5].includes(saved.chapter)) {
+            [1, 2, 3, 4, 5, 6].includes(saved.chapter)) {
             game = saved;
             return true;
         }
@@ -172,11 +175,15 @@ function renderChapter() {
     }
 
     else if (game.chapter === 5) {
-        panel.innerHTML = chapterTwoHeading("V.", "Třináctá komnata") +
+        renderChapterFive(panel);
+    }
+    else if (game.chapter === 6) {
+        panel.innerHTML = chapterTwoHeading("VI.", "Dědictví") +
             '<p class="chapter-text">Archivní písemnosti této kapitoly se připravují ke zpřístupnění.</p>';
     }
 
     appendTestingBackButton(panel);
+    appendTestingSkipButton(panel);
 
     window.scrollTo(0, 0);
 }
@@ -343,7 +350,7 @@ function renderChapterTwo(panel) {
 
 // Temporary testing navigation. Set to false before release.
 function appendTestingBackButton(panel) {
-    const enabled = true;
+    const enabled = TESTING_ENABLED;
     if (!enabled || game.chapter === 1) return;
 
     const button = document.createElement("button");
@@ -353,7 +360,9 @@ function appendTestingBackButton(panel) {
     button.addEventListener("click", () => {
         const phases = game.chapter === 4
             ? ["intro", "map", "documents", "protocol", "conclusion"]
-            : ["intro", "documents", "protocol", "conclusion"];
+            : game.chapter === 5
+                ? ["intro", "catalog", "reveal", "documents", "protocol", "testimony", "conclusion"]
+                : ["intro", "documents", "protocol", "conclusion"];
         const index = phases.indexOf(game.phase || "intro");
         if (index > 0) {
             game.phase = phases[index - 1];
@@ -361,7 +370,7 @@ function appendTestingBackButton(panel) {
             game.chapter -= 1;
             game.phase = game.chapter === 1 ? "intro" : "conclusion";
         }
-        const lastCompleted = game.phase === "conclusion" ? game.chapter : game.chapter - 1;
+        const lastCompleted = ["conclusion", "testimony"].includes(game.phase) ? game.chapter : game.chapter - 1;
         game.completed = Array.from({length: lastCompleted}, (_, i) => i + 1);
         saveProgress();
         renderChapter();
@@ -666,4 +675,172 @@ function renderChapterFour(panel) {
     } else {
         advancePhase("intro");
     }
+}
+
+
+function appendTestingSkipButton(panel) {
+    if (!TESTING_MODE) return;
+    let target;
+    if (game.chapter === 4 && game.phase === "map") target = "documents";
+    else if (game.chapter === 5 && game.phase === "catalog") target = "reveal";
+    else if ([2, 3, 4, 5].includes(game.chapter) && game.phase === "protocol")
+        target = game.chapter === 5 ? "testimony" : "conclusion";
+    if (!target) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "TEST — Přeskočit ověření →";
+    button.style.cssText = "margin-top:12px;background:transparent;color:var(--gold-light);border:1px dashed var(--border);";
+    button.addEventListener("click", () => {
+        if (game.phase === "protocol" && !game.completed.includes(game.chapter))
+            game.completed.push(game.chapter);
+        advancePhase(target);
+    });
+    panel.appendChild(button);
+}
+
+// Working individual D–02 codes. Verify against the final physical catalogues.
+function chapterFiveCode(playerId) {
+    return ["R2F4K3P2","H6M7L1S9","F4K3C8S9","H6S9F4T5",
+        "P2A6N4F4","F4M7R2T5","R2F4C8H6","T5F4A6S9",
+        "H6L1N4R2","S9F4R2C8","P2R2K3T5","C8K3F4S9",
+        "A6K3F4T5","A6R2C8T5"][Number(playerId.slice(-3))-1];
+}
+
+function chapterFiveFoundation() {
+    return '<div style="text-align:center">SOCIETAS ARCANA</div><h3>DŮVĚRNÝ ZÁZNAM</h3><p>Dne 23. října 1896</p>' +
+        '<p>Na základě rozhodnutí pana Leopolda von Hartenberga zřizuje se samostatný soubor písemností, jenž nebude zanesen do běžné evidence společnosti.</p>' +
+        '<p>Soubor tento ponese označení XIII.</p><p>Přístup k jeho obsahu přísluší výhradně panu Leopoldu von Hartenbergovi a archiváři Matthiasu Kellerovi.</p>' +
+        '<p>O existenci souboru nesmí býti zpraven žádný další člen společnosti.</p>' +
+        '<p>Pro účely soukromé korespondence budiž soubor označován názvem „Třináctá komnata“.</p>' +
+        '<p style="text-align:right"><i>Leopold von Hartenberg<br>Matthias Keller</i></p>';
+}
+
+function chapterFiveTestimony() {
+    return '<h3>ZÁVĚREČNÉ SVĚDECTVÍ</h3><p>Dne 24. prosince léta Páně 1926</p>' +
+        '<p>Po třicet let nesl jsem břímě pravdy, již nebylo možno bez nebezpečí vysloviti.</p>' +
+        '<p>Pan Leopold von Hartenberg odhalil na podzim roku 1896 závažné podvody, jichž se po mnohá léta dopouštěl notář Friedrich Adler.</p>' +
+        '<p>Na jeho žádost shromáždil jsem písemnosti prokazující pozměňování závětí, neoprávněné převody majetku a další jednání, jež bylo v přímém rozporu s posláním naší společnosti.</p>' +
+        '<p>Písemnosti tyto uložili jsme do zvláštního souboru, jejž nazvali jsme Třináctou komnatou.</p>' +
+        '<p>V noci ze dne 23. na 24. prosince zaslechl jsem z pracovny pana von Hartenberga prudkou rozmluvu. Hlas pana Adlera poznal jsem bez nejmenších pochybností.</p>' +
+        '<p>Krátce nato spatřil jsem jej opouštěti pracovnu.</p>' +
+        '<p>Teprve později, když roznesla se zpráva o skonu pana von Hartenberga, pochopil jsem význam toho, čeho jsem byl svědkem.</p>' +
+        '<p>Doktor Weiss, jenž dostavil se na panství ještě před nalezením těla, vědomě zatajil skutečné okolnosti úmrtí.</p>' +
+        '<p>Po odchodu z panství podařilo se mi prostřednictvím osoby, jejíž jméno z důvodu ochrany její rodiny neuvádím, získati další písemnosti, mezi nimiž nacházela se též pozměněná poslední vůle pana von Hartenberga a soukromá korespondence pana Adlera.</p>' +
+        '<p>Počátkem roku 1897 získal jsem rovněž písemné doznání doktora Viktora Weisse, v němž potvrdil svou účast na zatajení skutečných okolností skonu pana von Hartenberga.</p>' +
+        '<p>Z těchto listin vyplynulo, že smrt pana von Hartenberga nebyla dílem náhody.</p>' +
+        '<p>Friedrich Adler připravil pana von Hartenberga o život, aby zabránil odhalení své činnosti. Doktor Weiss mu napomohl pravou povahu jeho skonu zatajit.</p>' +
+        '<p>Nemaje již důvěry v osoby, jimž byla svěřena správa společnosti, rozhodl jsem se zachrániti alespoň to, co zachrániti bylo možno.</p>' +
+        '<p>Ne všechny písemnosti, jež mi pan von Hartenberg svěřil, týkaly se však jeho smrti.</p>' +
+        '<p>Jedna z nich obsahovala ustanovení, jehož významu jsem ani po třiceti letech nedokázal plně porozuměti.</p>' +
+        '<p>Zavázal jsem se toliko dbáti jeho poslední vůle.</p>' +
+        '<p style="text-align:right"><i>Matthias Keller<br>někdejší archivář společnosti Societas Arcana</i></p>';
+}
+
+function chapterFiveDocuments() {
+    return archiveDocument("D–03", "Záznam o založení archivního fondu XIII", chapterFiveFoundation()) +
+        archiveDocument("D–04", "Soukromá korespondence Friedricha Adlera",
+            '<p>Dne 22. prosince 1896</p><p>Vážený doktore,</p>' +
+            '<p>dozvěděl jsem se, že Hartenberg hodlá v nejbližších dnech předložiti jisté písemnosti příslušným úřadům.</p>' +
+            '<p>Mezi uvedenými písemnostmi nacházejí se rovněž lékařská potvrzení, jež jste na mou žádost vyhotovil, jakož i záznamy o odměnách, které Vám za ně byly vyplaceny.</p>' +
+            '<p>Netřeba Vám připomínati, jaké následky by jejich zveřejnění mělo pro nás oba.</p>' +
+            '<p>Záležitost nesnese dalšího odkladu. Žádám Vás proto, abyste byl připraven dostaviti se na panství, jakmile Vás k tomu vyzvu.</p>' +
+            '<p>Ostatní obstarám sám.</p><p style="text-align:right"><i>F. Adler</i></p>') +
+        archiveDocument("D–05", "Soukromý dopis Viktora Weisse",
+            '<p>Dne 29. prosince 1896</p><p>Adlere,</p><p>učinil jsem, čeho jste ode mne žádal.</p>' +
+            '<p>Ve zprávě o skonu pana von Hartenberga nebylo uvedeno ničeho, co by mohlo zavdati příčinu k dalšímu šetření.</p>' +
+            '<p>Nemohu však déle nésti odpovědnost za Vaše jednání.</p>' +
+            '<p>Kdybych byl předem věděl, k čemu se odhodláte, nikdy bych nebyl svolil k naší dohodě.</p>' +
+            '<p>Kellerův odchod mne naplňuje značnými obavami. Jestliže se mu podařilo zachrániti ony písemnosti, nejsme dosud mimo nebezpečí.</p>' +
+            '<p>Žádám Vás, abyste mne napříště do této záležitosti nezatahoval.</p><p style="text-align:right"><i>V. Weiss</i></p>') +
+        archiveDocument("D–07", "Soukromé doznání Viktora Weisse",
+            '<p>Dne 4. ledna 1897</p><p>Pro případ, že by na mne byla jednou svalena veškerá vina za události na panství Hartenhof, pokládám za nutné zaznamenati skutečný průběh oné záležitosti.</p>' +
+            '<p>Friedrich Adler mi po mém příchodu na panství sdělil, že pan Leopold von Hartenberg zemřel jeho přičiněním.</p>' +
+            '<p>Při ohledání těla shledal jsem okolnosti, jež jeho slovům odpovídaly.</p>' +
+            '<p>Přesto jsem na jeho naléhání označil úmrtí za přirozené, obávaje se, že v opačném případě vyjdou najevo rovněž mé dřívější prohřešky.</p>' +
+            '<p>Tímto záznamem nesnažím se zbaviti vlastní odpovědnosti. Chci toliko zabrániti tomu, aby pravda byla jednou obrácena proti mně samotnému.</p>' +
+            '<p style="text-align:right"><i>Dr. Viktor Weiss</i></p>');
+}
+
+function chapterFiveQuestions() {
+    return [
+        ["killer","1. Kdo je odpovědný za smrt Leopolda von Hartenberga?",["Friedrich Adler","Viktor Weiss","Matthias Keller","Eleonora von Hartenbergová"],"0"],
+        ["conceal","2. Kdo pomohl zatajit skutečné okolnosti Leopoldovy smrti?",["Agnes Bauerová","Matthias Keller","Viktor Weiss","Eleonora von Hartenbergová"],"2"],
+        ["motive","3. Jaký byl hlavní motiv vraždy?",["Osobní pomsta vůči Leopoldovi.","Získání panství Hartenhof.","Zabránění odhalení dlouhodobé podvodné činnosti.","Snaha o ukončení činnosti společnosti."],"2"],
+        ["escape","4. Proč Matthias Keller opustil panství Hartenhof?",["Aby unikl trestu za vlastní podvody.","Aby ochránil důležité důkazy před zničením.","Aby získal Leopoldův majetek.","Aby pomohl Friedrichu Adlerovi."],"1"],
+        ["fund","5. Co ve skutečnosti představovala Třináctá komnata?",["Tajnou místnost v podzemí panství.","Místo, kde byl ukryt Leopoldův majetek.","Utajený archivní fond obsahující důležité důkazy.","Sídlo společnosti Societas Arcana v Brně."],"2"]
+    ];
+}
+
+function renderChapterFive(panel) {
+    const heading = chapterTwoHeading("V.", "Třináctá komnata");
+    const paper = (id, body) => '<article style="background:#e9dec6;color:#493928;padding:15px;line-height:1.45;font-size:18px;text-align:left;overflow-wrap:anywhere"><div style="text-align:right;color:#8c302b;font-size:14px">' + id + '</div>' + body + '</article>';
+    if (!game.phase || game.phase === "intro") {
+        panel.innerHTML = heading +
+            '<p class="chapter-text">Matthias Keller zachránil část archivních písemností společnosti Societas Arcana před jejich zničením.</p>' +
+            '<p class="chapter-text">Mezi zbývajícími materiály se nachází plán panství Hartenhof a fragment původního archivního katalogu.</p>' +
+            '<p class="chapter-text">Jejich společné prozkoumání by mohlo objasnit, jaké tajemství Leopold von Hartenberg a Matthias Keller tak pečlivě střežili.</p>' +
+            '<div class="instruction">Vyhledejte ve své zásilce:<br>D–01 — Plán panství Hartenhof<br>D–02 — Fragment archivního katalogu</div>' +
+            '<label class="confirmation"><input type="checkbox" id="catalogConfirmed"><span>Dokumenty mám připraveny.</span></label><button id="catalogNext" disabled>Pokračovat</button>';
+        const check = document.getElementById("catalogConfirmed");
+        const next = document.getElementById("catalogNext");
+        check.addEventListener("change", () => { next.disabled = !check.checked; });
+        next.addEventListener("click", () => { if (check.checked) advancePhase("catalog"); });
+    } else if (game.phase === "catalog") {
+        panel.innerHTML = heading + '<h3 style="color:var(--gold-light)">Archivní katalog</h3>' +
+            '<p class="chapter-text">Prozkoumejte plán panství Hartenhof a dochovaný fragment archivního katalogu. Získaný evidenční kód Vám umožní přístup k dalším archivním písemnostem.</p>' +
+            '<form id="catalogForm"><label for="catalogCode">Výsledný evidenční kód</label><input id="catalogCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="Zadejte kód"><button type="submit">Ověřit archivní kód</button><p id="message" role="status"></p></form>' +
+            '<div id="catalogHints" style="text-align:left;margin-top:20px"></div><button id="nextCatalogHint" type="button" style="background:transparent;color:var(--gold-light)">Vyžádat nápovědu</button>';
+        const hints = ["Římské číslice uvedené v archivním katalogu odpovídají označení jednotlivých místností na plánu panství.","Ke každé uvedené místnosti vyhledejte její dvouznakový evidenční kód.","Spojte čtyři získané kódy v pořadí uvedeném v katalogu. Výsledný kód obsahuje osm znaků."];
+        const hintButton = document.getElementById("nextCatalogHint");
+        function showHints() {
+            const count = Math.min(hints.length, Math.max(0, Number(game.hints05) || 0));
+            document.getElementById("catalogHints").innerHTML = hints.slice(0,count).map((hint,i) => '<p class="chapter-text">Nápověda ' + (i+1) + ': ' + hint + '</p>').join('');
+            hintButton.disabled = count >= hints.length;
+            hintButton.textContent = count >= hints.length ? "Všechny nápovědy zpřístupněny" : count ? "Vyžádat další nápovědu" : "Vyžádat nápovědu";
+        }
+        hintButton.addEventListener("click", () => {game.hints05 = Math.min(hints.length,(Number(game.hints05)||0)+1);saveProgress();showHints();});
+        showHints();
+        document.getElementById("catalogForm").addEventListener("submit", event => {
+            event.preventDefault();
+            if (normalize(document.getElementById("catalogCode").value) === chapterFiveCode(game.playerId)) advancePhase("reveal");
+            else document.getElementById("message").textContent = "Zadaný kód neodpovídá archivnímu záznamu. Zkontrolujte své řešení.";
+        });
+    } else if (game.phase === "reveal") {
+        panel.innerHTML = heading + '<div class="instruction">Archivní kód ověřen.</div><h3 style="color:var(--gold-light)">Důvěrná písemnost</h3>' +
+            paper("D–03",chapterFiveFoundation()) +
+            '<h3 style="color:var(--gold-light)">ARCHIVNÍ FOND XIII</h3><p class="chapter-text">Třináctá komnata nebyla místností.</p>' +
+            '<p class="chapter-text">Byla utajeným souborem písemností, jehož existenci Leopold a Keller záměrně skryli před ostatními členy společnosti.</p>' +
+            '<button id="fundNext">Zpřístupnit obsah fondu XIII</button>';
+        document.getElementById("fundNext").addEventListener("click",()=>advancePhase("documents"));
+    } else if (game.phase === "documents") {
+        panel.innerHTML = heading + '<h3 style="color:var(--gold-light)">Archivní fond XIII</h3><p class="chapter-text">Následující písemnosti byly shromážděny Matthiasem Kellerem. Prozkoumejte jejich obsah a objasněte skutečné okolnosti smrti Leopolda von Hartenberga.</p>' +
+            chapterFiveDocuments() + '<button id="protocol04Next" style="margin-top:16px">Přejít k vyšetřovacímu protokolu</button>';
+        document.getElementById("protocol04Next").addEventListener("click",()=>advancePhase("protocol"));
+    } else if (game.phase === "protocol") {
+        const questions = chapterFiveQuestions();
+        panel.innerHTML = heading + '<h3 style="color:var(--gold-light)">Vyšetřovací protokol č. 04</h3><p>Závěrečné objasnění případu</p><form id="protocol04">' +
+            questions.map(q=>protocolChoices(q[0],q[1],q[2])).join('') +
+            '<button type="submit">Ověřit závěrečný protokol</button><p id="message" role="status"></p></form>' +
+            '<details style="text-align:left;margin-top:16px"><summary style="cursor:pointer;color:var(--gold-light);padding:10px">Znovu prohlédnout písemnosti</summary>' + chapterFiveDocuments() + '</details>';
+        document.getElementById("protocol04").addEventListener("submit",event=>{
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            if (questions.every(q=>data.get(q[0])===q[3])) {
+                if (!game.completed.includes(5)) game.completed.push(5);
+                advancePhase("testimony");
+            } else document.getElementById("message").textContent = "Protokol obsahuje nesrovnalosti. Znovu prozkoumejte dochované písemnosti.";
+        });
+    } else if (game.phase === "testimony") {
+        panel.innerHTML = heading + '<div class="instruction">Vyšetřovací protokol č. 04 ověřen.</div><p class="chapter-text">Nyní Vám může být zpřístupněno závěrečné svědectví archiváře.</p>' +
+            paper("D–06",chapterFiveTestimony()) + '<button id="caseNext" style="margin-top:16px">Uzavřít vyšetřování</button>';
+        document.getElementById("caseNext").addEventListener("click",()=>advancePhase("conclusion"));
+    } else if (game.phase === "conclusion") {
+        panel.innerHTML = heading + '<div class="instruction">PŘÍPAD OBJASNĚN</div>' +
+            '<p class="chapter-text">Po sto třiceti letech byly skutečné okolnosti smrti Leopolda von Hartenberga konečně objasněny.</p>' +
+            '<div style="border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 0;text-align:left"><p><small style="color:var(--gold-light)">PACHATEL</small><br>Friedrich Adler</p><p><small style="color:var(--gold-light)">ZATAJENÍ SKUTEČNÝCH OKOLNOSTÍ ÚMRTÍ</small><br>Viktor Weiss</p><p><small style="color:var(--gold-light)">MOTIV</small><br>Zabránění odhalení dlouhodobé podvodné činnosti.</p></div>' +
+            '<p class="chapter-text">Díky Matthiasu Kellerovi nebyly důkazy zničeny a pravda nezůstala navždy zapomenuta.</p><p class="motto">Veritas numquam perit.</p>' +
+            '<p class="chapter-text">Mezi zachráněnými písemnostmi se však nachází ještě jedna listina.</p><p class="chapter-text">Listina, jejíž význam nedokázal pochopit ani samotný Matthias Keller.</p>' +
+            '<h3 style="color:var(--gold-light)">Je určena právě Vám.</h3><button id="chapterSixNext">Pokračovat do kapitoly VI.</button>';
+        document.getElementById("chapterSixNext").addEventListener("click",()=>{game.chapter=6;advancePhase("intro");});
+    } else advancePhase("intro");
 }
