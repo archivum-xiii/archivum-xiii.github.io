@@ -33,7 +33,7 @@ function loadProgress() {
         );
 
         if (saved && PLAYERS[saved.playerId] &&
-            [1, 2, 3, 4].includes(saved.chapter)) {
+            [1, 2, 3, 4, 5].includes(saved.chapter)) {
             game = saved;
             return true;
         }
@@ -168,7 +168,11 @@ function renderChapter() {
     }
 
     else if (game.chapter === 4) {
-        panel.innerHTML = chapterTwoHeading("IV.", "Zmizelý archivář") +
+        renderChapterFour(panel);
+    }
+
+    else if (game.chapter === 5) {
+        panel.innerHTML = chapterTwoHeading("V.", "Třináctá komnata") +
             '<p class="chapter-text">Archivní písemnosti této kapitoly se připravují ke zpřístupnění.</p>';
     }
 
@@ -347,7 +351,9 @@ function appendTestingBackButton(panel) {
     button.textContent = "← Zpět";
     button.style.cssText = "margin-top:24px;background:transparent;color:var(--gold-light);border:1px solid var(--border);";
     button.addEventListener("click", () => {
-        const phases = ["intro", "documents", "protocol", "conclusion"];
+        const phases = game.chapter === 4
+            ? ["intro", "map", "documents", "protocol", "conclusion"]
+            : ["intro", "documents", "protocol", "conclusion"];
         const index = phases.indexOf(game.phase || "intro");
         if (index > 0) {
             game.phase = phases[index - 1];
@@ -517,6 +523,144 @@ function renderChapterThree(panel) {
             '<button id="chapterFourNext">Pokračovat do kapitoly IV.</button>';
         document.getElementById("chapterFourNext").addEventListener("click", () => {
             game.chapter = 4;
+            advancePhase("intro");
+        });
+    } else {
+        advancePhase("intro");
+    }
+}
+
+
+// Working map variants; verify against the final printed C–02 maps before release.
+function chapterFourCode(playerId) {
+    const variants = [
+        "6YSTLXF", "KAXU7W", "4H27TXKP", "MHNGS45",
+        "NAL6M4U8", "YVWXL8", "DPHJ5FX9", "5REQ394",
+        "RPND3H", "4K7MBP5A", "JB2ZMTU", "DKB6L2",
+        "QZUCX7H", "GQJBNAL8"
+    ];
+    return variants[Number(playerId.slice(-3)) - 1];
+}
+
+function chapterFourDocuments() {
+    return archiveDocument("C–04", "Záznam o cestovních výdajích",
+        '<h3>ZÁZNAM O CESTOVNÍCH VÝDAJÍCH</h3>' +
+        '<p>Jméno cestujícího: Matthias Keller<br>Datum: 27. prosince 1896<br>Místo odjezdu: Staré Město u Uherského Hradiště<br>Cílová stanice: Brno</p>' +
+        '<p>Zavazadla: jeden cestovní kufr, jedna uzavřená schrána s písemnostmi</p>' +
+        '<p>Jízdné uhrazeno z vlastních prostředků cestujícího.</p>') +
+        archiveDocument("C–05", "Potvrzení o převzetí do úschovy",
+        '<h3>POTVRZENÍ O PŘEVZETÍ DO ÚSCHOVY</h3><p>Brno, dne 28. prosince 1896</p>' +
+        '<p>Potvrzuje se tímto, že od pana Matthiase Kellera převzata byla do dočasné úschovy jedna uzavřená schrána obsahující soukromé písemnosti.</p>' +
+        '<p>Dle prohlášení vkladatele hrozí uvedeným písemnostem na místě jejich původního uložení nebezpečí zničení.</p>' +
+        '<p>Schrána nesmí býti otevřena ani vydána osobě třetí bez výslovného svolení vkladatele.</p>' +
+        '<p>Obsah schrány nebyl při převzetí zkoumán.</p><p>Potvrzení vystaveno ve dvojím vyhotovení.</p>');
+}
+
+function renderChapterFour(panel) {
+    const heading = chapterTwoHeading("IV.", "Zmizelý archivář");
+    if (!game.phase || game.phase === "intro") {
+        panel.innerHTML = heading +
+            '<p class="chapter-text">Dne 27. prosince 1896 opustil Matthias Keller panství Hartenhof, aniž by předem oznámil svůj odchod.</p>' +
+            '<p class="chapter-text">Při následné kontrole archivu bylo zjištěno, že část evidovaných písemností se již nenachází na svém původním místě.</p>' +
+            '<p class="chapter-text">Friedrich Adler označil Kellerovo jednání za krádež majetku společnosti.</p>' +
+            '<p class="chapter-text">Mezi dochovanými materiály se však nachází rukopis archiváře z roku 1926 a historická mapa opatřená zvláštními značkami.</p>' +
+            '<p class="chapter-text">Jejich společné prozkoumání by mohlo objasnit okolnosti Kellerova zmizení.</p>' +
+            '<div class="instruction">Vyhledejte ve své zásilce:<br>C–01 — Kellerův rukopis<br>C–02 — Historická mapa<br>C–03 — Kovový klíč</div>' +
+            '<label class="confirmation"><input type="checkbox" id="mapConfirmed"><span>Dokumenty a klíč mám připraveny.</span></label>' +
+            '<button id="mapNext" disabled>Pokračovat</button>';
+        const check = document.getElementById("mapConfirmed");
+        const next = document.getElementById("mapNext");
+        check.addEventListener("change", () => { next.disabled = !check.checked; });
+        next.addEventListener("click", () => { if (check.checked) advancePhase("map"); });
+    } else if (game.phase === "map") {
+        const code = chapterFourCode(game.playerId);
+        panel.innerHTML = heading +
+            '<h3 style="color:var(--gold-light)">Skryté archivní písemnosti</h3>' +
+            '<p class="chapter-text">Prozkoumejte Kellerův rukopis a historickou mapu. Pomocí přiloženého klíče rozluštěte zaznamenanou šifru.</p>' +
+            '<form id="mapForm"><label for="mapCode" class="chapter-text" style="font-family:inherit;letter-spacing:0">Výsledný kód</label>' +
+            '<input id="mapCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="Zadejte kód">' +
+            '<label for="mapCount" class="chapter-text" style="font-family:inherit;letter-spacing:0">Počet přiložení klíče</label>' +
+            '<input id="mapCount" type="text" inputmode="numeric" autocomplete="off" required placeholder="Zadejte počet">' +
+            '<button type="submit">Ověřit archivní kód</button><p id="message" role="status"></p></form>' +
+            '<div id="mapHints" style="text-align:left;margin-top:20px"></div>' +
+            '<button id="nextMapHint" type="button" style="background:transparent;color:var(--gold-light)">Vyžádat nápovědu</button>';
+        const hints = [
+            "Ne každé znamení na mapě je součástí hledané cesty. Pomocí vzdálenosti mezi špičkou klíče a středem jeho srdce vyhledávejte navazující body. Hledejte nejdelší možnou cestu a žádným bodem neprocházejte dvakrát.",
+            "Nejdelší možná cesta začíná nebo končí u znaku " + code[0] + ".",
+            "Hledaná cesta prochází " + code.length + " body. Počet přiložení klíče: " + (code.length - 1) + "."
+        ];
+        const hintButton = document.getElementById("nextMapHint");
+        function showHints() {
+            const count = Math.min(hints.length, Math.max(0, Number(game.hints04) || 0));
+            document.getElementById("mapHints").innerHTML = hints.slice(0, count).map((hint, i) =>
+                '<p class="chapter-text">Nápověda ' + (i + 1) + ': ' + hint + '</p>').join('');
+            hintButton.disabled = count >= hints.length;
+            hintButton.textContent = count >= hints.length ? "Všechny nápovědy zpřístupněny" : count ? "Vyžádat další nápovědu" : "Vyžádat nápovědu";
+        }
+        hintButton.addEventListener("click", () => {
+            game.hints04 = Math.min(hints.length, (Number(game.hints04) || 0) + 1);
+            saveProgress();
+            showHints();
+        });
+        showHints();
+        document.getElementById("mapForm").addEventListener("submit", event => {
+            event.preventDefault();
+            const entered = normalize(document.getElementById("mapCode").value);
+            const count = document.getElementById("mapCount").value.trim();
+            if ((entered === code || entered === code.split("").reverse().join("")) &&
+                /^\d+$/.test(count) && Number(count) === code.length - 1) {
+                advancePhase("documents");
+            } else {
+                document.getElementById("message").textContent = "Zadané údaje neodpovídají archivnímu záznamu. Zkontrolujte své řešení.";
+            }
+        });
+    } else if (game.phase === "documents") {
+        panel.innerHTML = heading +
+            '<div class="instruction">Archivní kód ověřen. Písemnosti zpřístupněny.</div>' +
+            '<p class="chapter-text">Dochovaly se následující záznamy, které mohou objasnit okolnosti Kellerova zmizení.</p>' +
+            chapterFourDocuments() +
+            '<button id="protocol03Next" style="margin-top:16px">Přejít k vyšetřovacímu protokolu</button>';
+        document.getElementById("protocol03Next").addEventListener("click", () => advancePhase("protocol"));
+    } else if (game.phase === "protocol") {
+        panel.innerHTML = heading +
+            '<h3 style="color:var(--gold-light)">Vyšetřovací protokol č. 03</h3><p>Zmizení archiváře</p>' +
+            '<form id="protocol03">' +
+            '<label for="kellerCity" class="chapter-text" style="font-family:inherit;letter-spacing:0">1. Do kterého města Matthias Keller odcestoval?</label>' +
+            '<input id="kellerCity" type="text" autocomplete="off" placeholder="Název města" required>' +
+            '<label for="depositDate" class="chapter-text" style="font-family:inherit;letter-spacing:0">2. Kterého dne byly písemnosti převzaty do úschovy?</label>' +
+            '<input id="depositDate" type="text" autocomplete="off" placeholder="DD.MM.RRRR" required>' +
+            protocolChoices("motive", "3. Z jakého důvodu Keller odnesl archivní písemnosti?", [
+                "Chtěl je prodat a získat finanční prospěch.",
+                "Chtěl zničit důkazy o své vlastní činnosti.",
+                "Chtěl písemnosti ochránit před jejich zničením.",
+                "Jednal na příkaz Friedricha Adlera."
+            ]) +
+            '<button type="submit">Ověřit protokol</button><p id="message" role="status"></p></form>' +
+            '<details style="text-align:left;margin-top:16px"><summary style="cursor:pointer;color:var(--gold-light);padding:10px">Znovu prohlédnout písemnosti</summary>' + chapterFourDocuments() + '</details>';
+        document.getElementById("protocol03").addEventListener("submit", event => {
+            event.preventDefault();
+            const city = normalize(document.getElementById("kellerCity").value);
+            const date = document.getElementById("depositDate").value.replace(/\s/g, "");
+            const motive = new FormData(event.currentTarget).get("motive");
+            if (city === "BRNO" && date === "28.12.1896" && motive === "2") {
+                if (!game.completed.includes(4)) game.completed.push(4);
+                advancePhase("conclusion");
+            } else {
+                document.getElementById("message").textContent = "Protokol obsahuje nesrovnalosti. Prozkoumejte písemnosti a zkuste to znovu.";
+            }
+        });
+    } else if (game.phase === "conclusion") {
+        panel.innerHTML = heading +
+            '<div class="instruction">Vyšetřovací protokol č. 03 ověřen.</div>' +
+            '<h3 style="color:var(--gold-light)">Zachráněné písemnosti</h3>' +
+            '<p class="chapter-text">Dochované záznamy vrhají na zmizení Matthiase Kellera zcela jiné světlo.</p>' +
+            '<p class="chapter-text">Archivář skutečně odnesl část písemností společnosti Societas Arcana. Následujícího dne je však uložil do bezpečné úschovy v Brně.</p>' +
+            '<p class="chapter-text">Podle dochovaného potvrzení se snažil písemnosti ochránit před jejich zničením.</p>' +
+            '<p class="chapter-text">Co však uzavřená schrána obsahovala? A proč bylo natolik důležité, aby se její obsah nedostal do nepovolaných rukou?</p>' +
+            '<p class="chapter-text" style="font-style:italic;text-align:center">Odpověď se ukrývá v samotném archivu společnosti.</p>' +
+            '<button id="chapterFiveNext">Pokračovat do kapitoly V.</button>';
+        document.getElementById("chapterFiveNext").addEventListener("click", () => {
+            game.chapter = 5;
             advancePhase("intro");
         });
     } else {
