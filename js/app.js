@@ -76,6 +76,10 @@ function renderChapter() {
                 zpřístupňovány.
             </p>
 
+            <h3 style="color:var(--gold-light);margin-top:24px">O společnosti Societas Arcana</h3>
+            <p class="chapter-text">Societas Arcana byla soukromá společnost založená roku 1872 šlechticem Leopoldem von Hartenbergem se sídlem na panství Hartenhof nedaleko Buchlovic.</p>
+            <p class="chapter-text">Jejím posláním bylo bezpečné uchovávání historických písemností, závětí, majetkových listin a důvěrné korespondence významných rodin. Během své existence si získala značnou důvěru a její archiv ukrýval množství citlivých informací.</p>
+            <p class="chapter-text">Krátce po smrti svého zakladatele byla dne 6. ledna 1897 za nejasných okolností rozpuštěna.</p>
             <p class="chapter-text">
                 Než přistoupíte k jejich
                 prozkoumání, ujistěte se,
@@ -222,8 +226,39 @@ document.getElementById("loginForm")
         renderChapter();
     });
 
-if (loadProgress()) {
-    renderChapter();
+function renderWelcome() {
+    const panel = document.querySelector(".login");
+    const loginContent = Array.from(panel.children);
+    const welcome = document.createElement("div");
+    welcome.innerHTML = `
+        <h2>Před zahájením vyšetřování</h2>
+        <p class="chapter-text">Čeká Vás interaktivní historická detektivní hra, při níž budete pracovat s obsahem své zásilky a dochovanými archivními záznamy.</p>
+        <p class="chapter-text">Připravte si dokumenty a předměty ze zásilky a postupujte podle pokynů digitálního archivu.</p>
+        <p class="chapter-text">Doporučujeme vyhradit si přibližně <strong>60–120 minut</strong>. Vyšetřování můžete kdykoliv přerušit a později v něm pokračovat na stejném zařízení a ve stejném prohlížeči.</p>
+        <button id="welcomeNext">Vstoupit do archivu</button>`;
+    loginContent.forEach(element => { element.hidden = true; });
+    panel.prepend(welcome);
+    panel.querySelector(".intro").textContent = "Přístup jest vyhrazen pouze oprávněným příjemcům zásilky. Přístupové označení naleznete na kartičce s QR kódem; heslo jest ukryto v úvodním dopise Matthiase Kellera.";
+    const hints = document.createElement("div");
+    hints.style.cssText = "text-align:left;margin-top:20px";
+    hints.innerHTML = '<div id="loginHints" aria-live="polite"></div><button id="nextLoginHint" type="button" style="background:transparent;color:var(--gold-light)">Vyžádat nápovědu k heslu</button>';
+    panel.appendChild(hints);
+    hints.hidden = true;
+    loginContent.push(hints);
+    document.getElementById("welcomeNext").addEventListener("click", () => {
+        welcome.remove();
+        loginContent.forEach(element => { element.hidden = false; });
+        window.scrollTo(0, 0);
+    });
+    const messages = ["Věnujte zvláštní pozornost zásadám, jež Vám Matthias Keller ve svém dopise zanechal.", "Přečtěte postupně první písmeno každé z uvedených zásad."];
+    let count = 0;
+    const button = document.getElementById("nextLoginHint");
+    button.addEventListener("click", () => {
+        count = Math.min(count + 1, messages.length);
+        document.getElementById("loginHints").innerHTML = messages.slice(0, count).map((hint, i) => '<p class="chapter-text">Nápověda ' + (i + 1) + ': ' + hint + '</p>').join("");
+        button.disabled = count >= messages.length;
+        button.textContent = button.disabled ? "Všechny nápovědy zpřístupněny" : "Vyžádat další nápovědu";
+    });
 }
 
 const menuToggle =
@@ -354,7 +389,7 @@ function renderChapterTwo(panel) {
 
 // Temporary testing navigation. Set to false before release.
 function appendTestingBackButton(panel) {
-    const enabled = TESTING_ENABLED;
+    const enabled = TESTING_MODE;
     if (!enabled || game.chapter === 1) return;
 
     const button = document.createElement("button");
@@ -447,7 +482,7 @@ function chapterThreeDocuments() {
         archiveDocument("B–05", "Soukromá poznámka Leopolda von Hartenberga",
             '<p style="text-align:right">Dne 19. října 1896</p>' +
             '<p>Při prohlídce majetkových listin shledal jsem několik nesrovnalostí, jež nelze pokládati za pouhou nedbalost.</p>' +
-            '<p>Podpisy původních oprávněných osob na některých písemnostech neodpovídají podpisům chovaným v našem archivu. Mám důvodné podezření, že dotčený majetek byl převeden bez vědomí a svolení jeho dosavadních držitelů. Povšiml jsem si však jedné zvláštní okolnosti. Ve všech případech, v nichž jsem pojal podezření na padělání podpisů, připadl majetek téže osobě. U ostatních převodů jsem podobných nesrovnalostí neshledal.</p>' +
+            '<p>Podpisy původních oprávněných osob na některých starších listinách o převodu majetku neodpovídají jejich ověřeným podpisům na dřívějších písemnostech chovaných v našem archivu. Mám důvodné podezření, že dotčený majetek byl převeden bez vědomí a svolení jeho dosavadních držitelů. Povšiml jsem si však jedné zvláštní okolnosti. Ve všech případech, v nichž jsem pojal podezření na padělání podpisů, připadl majetek téže osobě. U ostatních převodů jsem podobných nesrovnalostí neshledal.</p>' +
             '<p>Prozatím nepokládám za vhodné sdělovati svá podezření ostatním členům společnosti.</p><p>O pomoc požádám Kellera.</p><p style="text-align:right"><i>L. von H.</i></p>');
 }
 
@@ -671,7 +706,7 @@ function renderChapterFour(panel) {
             '<p class="chapter-text">Dochované záznamy vrhají na zmizení Matthiase Kellera zcela jiné světlo.</p>' +
             '<p class="chapter-text">Archivář skutečně odnesl část písemností společnosti Societas Arcana. Následujícího dne je však uložil do bezpečné úschovy v Brně.</p>' +
             '<p class="chapter-text">Podle dochovaného potvrzení se snažil písemnosti ochránit před jejich zničením.</p>' +
-            '<p class="chapter-text">Co však uzavřená schrána obsahovala? A proč bylo natolik důležité, aby se její obsah nedostal do nepovolaných rukou?</p>' +
+            '<p class="chapter-text">Co však uzavřená schrána obsahovala? Mezi dochovanými záznamy se objevuje zvláštní označení: Třináctá komnata. Její význam zatím není znám. Mohlo se jednat o místo, kde Keller s Leopoldem ukrývali nejdůležitější písemnosti?</p>' +
             '<p class="chapter-text" style="font-style:italic;text-align:center">Odpověď se ukrývá v samotném archivu společnosti.</p>' +
             '<button id="chapterFiveNext">Pokračovat do kapitoly V.</button>';
         document.getElementById("chapterFiveNext").addEventListener("click", () => {
@@ -732,6 +767,7 @@ function chapterFiveTestimony() {
         '<p>Teprve později, když roznesla se zpráva o skonu pana von Hartenberga, pochopil jsem význam toho, čeho jsem byl svědkem.</p>' +
         '<p>Doktor Weiss, jenž dostavil se na panství ještě před nalezením těla, vědomě zatajil skutečné okolnosti úmrtí.</p>' +
         '<p>Po odchodu z panství podařilo se mi prostřednictvím osoby, jejíž jméno z důvodu ochrany její rodiny neuvádím, získati další písemnosti, mezi nimiž nacházela se též pozměněná poslední vůle pana von Hartenberga a soukromá korespondence pana Adlera.</p>' +
+        '<p>Od téže osoby dozvěděl jsem se, že Adler po mém odchodu nemohl nalézti původní poslední vůli. Aby se zmocnil správy majetku společnosti, vyhotovil listinu novou. Staré pečetidlo bylo poškozeno a vyřazeno z užívání, a tak užil pečetidla, jež převzal dne 28. prosince. Listinu však opatřil datem původní závěti, čímž zanechal důkaz o jejím padělání.</p>' +
         '<p>Počátkem roku 1897 získal jsem rovněž písemné doznání doktora Viktora Weisse, v němž potvrdil svou účast na zatajení skutečných okolností skonu pana von Hartenberga.</p>' +
         '<p>Z těchto listin vyplynulo, že smrt pana von Hartenberga nebyla dílem náhody.</p>' +
         '<p>Friedrich Adler připravil pana von Hartenberga o život, aby zabránil odhalení své činnosti. Doktor Weiss mu napomohl pravou povahu jeho skonu zatajit.</p>' +
@@ -743,8 +779,7 @@ function chapterFiveTestimony() {
 }
 
 function chapterFiveDocuments() {
-    return archiveDocument("D–03", "Záznam o založení archivního fondu XIII", chapterFiveFoundation()) +
-        archiveDocument("D–04", "Soukromá korespondence Friedricha Adlera",
+    return archiveDocument("D–04", "Soukromá korespondence Friedricha Adlera",
             '<p>Dne 22. prosince 1896</p><p>Vážený doktore,</p>' +
             '<p>dozvěděl jsem se, že Hartenberg hodlá v nejbližších dnech předložiti jisté písemnosti příslušným úřadům.</p>' +
             '<p>Mezi uvedenými písemnostmi nacházejí se rovněž lékařská potvrzení, jež jste na mou žádost vyhotovil, jakož i záznamy o odměnách, které Vám za ně byly vyplaceny.</p>' +
@@ -784,7 +819,7 @@ function renderChapterFive(panel) {
         panel.innerHTML = heading +
             '<p class="chapter-text">Matthias Keller zachránil část archivních písemností společnosti Societas Arcana před jejich zničením.</p>' +
             '<p class="chapter-text">Mezi zbývajícími materiály se nachází plán panství Hartenhof a fragment původního archivního katalogu.</p>' +
-            '<p class="chapter-text">Jejich společné prozkoumání by mohlo objasnit, jaké tajemství Leopold von Hartenberg a Matthias Keller tak pečlivě střežili.</p>' +
+            '<p class="chapter-text">Jejich společné prozkoumání by mohlo objasnit, kde se záhadná Třináctá komnata nacházela a jaké tajemství Leopold von Hartenberg a Matthias Keller tak pečlivě střežili. Věnujte pozornost také tomu, kolik místností je na plánu zaznamenáno.</p>' +
             '<div class="instruction">Vyhledejte ve své zásilce:<br>D–01 — Plán panství Hartenhof<br>D–02 — Fragment archivního katalogu</div>' +
             '<label class="confirmation"><input type="checkbox" id="catalogConfirmed"><span>Dokumenty mám připraveny.</span></label><button id="catalogNext" disabled>Pokračovat</button>';
         const check = document.getElementById("catalogConfirmed");
@@ -793,7 +828,7 @@ function renderChapterFive(panel) {
         next.addEventListener("click", () => { if (check.checked) advancePhase("catalog"); });
     } else if (game.phase === "catalog") {
         panel.innerHTML = heading + '<h3 style="color:var(--gold-light)">Archivní katalog</h3>' +
-            '<p class="chapter-text">Prozkoumejte plán panství Hartenhof a dochovaný fragment archivního katalogu. Získaný evidenční kód Vám umožní přístup k dalším archivním písemnostem.</p>' +
+            '<p class="chapter-text">Katalog uložených písemností (D–02) a plán panství (D–01) spolu úzce souvisejí. U každé položky katalogu vyhledejte odpovídající označení na plánu. Spojte získaná označení v pořadí stanoveném katalogem do jediného evidenčního kódu. Ten Vám umožní přístup k dalším archivním písemnostem.</p>' +
             '<form id="catalogForm"><label for="catalogCode">Výsledný evidenční kód</label><input id="catalogCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="Zadejte kód"><button type="submit">Ověřit archivní kód</button><p id="message" role="status"></p></form>' +
             '<div id="catalogHints" style="text-align:left;margin-top:20px"></div><button id="nextCatalogHint" type="button" style="background:transparent;color:var(--gold-light)">Vyžádat nápovědu</button>';
         const hints = ["Římské číslice uvedené v archivním katalogu odpovídají označení jednotlivých místností na plánu panství.","Ke každé uvedené místnosti vyhledejte její dvouznakový evidenční kód.","Spojte čtyři získané kódy v pořadí uvedeném v katalogu. Výsledný kód obsahuje osm znaků."];
@@ -814,7 +849,7 @@ function renderChapterFive(panel) {
     } else if (game.phase === "reveal") {
         panel.innerHTML = heading + '<div class="instruction">Archivní kód ověřen.</div><h3 style="color:var(--gold-light)">Důvěrná písemnost</h3>' +
             paper("D–03",chapterFiveFoundation()) +
-            '<h3 style="color:var(--gold-light)">ARCHIVNÍ FOND XIII</h3><p class="chapter-text">Třináctá komnata nebyla místností.</p>' +
+            '<h3 style="color:var(--gold-light)">ARCHIVNÍ FOND XIII</h3><p class="chapter-text">Na plánu je pouze dvanáct očíslovaných místností. Třináctá komnata nebyla místností.</p>' +
             '<p class="chapter-text">Byla utajeným souborem písemností, jehož existenci Leopold a Keller záměrně skryli před ostatními členy společnosti.</p>' +
             '<button id="fundNext">Zpřístupnit obsah fondu XIII</button>';
         document.getElementById("fundNext").addEventListener("click",()=>advancePhase("documents"));
@@ -827,7 +862,7 @@ function renderChapterFive(panel) {
         panel.innerHTML = heading + '<h3 style="color:var(--gold-light)">Vyšetřovací protokol č. 04</h3><p>Závěrečné objasnění případu</p><form id="protocol04">' +
             questions.map(q=>protocolChoices(q[0],q[1],q[2])).join('') +
             '<button type="submit">Ověřit závěrečný protokol</button><p id="message" role="status"></p></form>' +
-            '<details style="text-align:left;margin-top:16px"><summary style="cursor:pointer;color:var(--gold-light);padding:10px">Znovu prohlédnout písemnosti</summary>' + chapterFiveDocuments() + '</details>';
+            '<details style="text-align:left;margin-top:16px"><summary style="cursor:pointer;color:var(--gold-light);padding:10px">Znovu prohlédnout písemnosti</summary>' + archiveDocument("D–03", "Záznam o založení archivního fondu XIII", chapterFiveFoundation()) + chapterFiveDocuments() + '</details>';
         document.getElementById("protocol04").addEventListener("submit",event=>{
             event.preventDefault();
             const data = new FormData(event.currentTarget);
@@ -964,3 +999,10 @@ function renderChapterSix(panel) {
             '<p class="motto">Veritas numquam perit.</p><p style="color:var(--muted)">24. XII. 2026</p>';
     } else advancePhase("intro");
 }
+
+if (loadProgress()) {
+    renderChapter();
+} else {
+    renderWelcome();
+}
+
