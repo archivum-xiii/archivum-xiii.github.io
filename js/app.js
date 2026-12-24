@@ -1,12 +1,14 @@
 const STORAGE_KEY = "archivum_xiii_progress";
-// Disable before release: both test navigation controls.
+// Test-only skip control; regular back navigation is available to all players.
 const TESTING_ENABLED = true;
 const TESTING_MODE = TESTING_ENABLED && new URLSearchParams(window.location.search).get("admin") === "1";
 
 let game = {
     playerId: null,
     chapter: 1,
-    completed: []
+    completed: [],
+    answers: {},
+    furthest: 0
 };
 
 function normalize(value) {
@@ -18,7 +20,20 @@ function normalize(value) {
         .toUpperCase();
 }
 
+function chapterPhases(chapter) {
+    if (chapter === 1) return ["intro"];
+    if (chapter === 4) return ["intro", "map", "documents", "protocol", "conclusion"];
+    if (chapter === 5) return ["intro", "catalog", "reveal", "documents", "protocol", "testimony", "conclusion"];
+    if (chapter === 6) return ["intro", "envelope", "epilogue", "closed"];
+    return ["intro", "documents", "protocol", "conclusion"];
+}
+
+function pagePosition() {
+    return game.chapter * 10 + Math.max(0, chapterPhases(game.chapter).indexOf(game.phase || "intro"));
+}
+
 function saveProgress() {
+    game.furthest = Math.max(Number(game.furthest) || 0, pagePosition());
     try {
         localStorage.setItem(
             STORAGE_KEY,
@@ -43,6 +58,8 @@ function loadProgress() {
                 const phase = {will: "intro", inheritance: "envelope", mystery: "epilogue"}[game.phase];
                 if (phase) { game.phase = phase; saveProgress(); }
             }
+            game.answers = game.answers || {};
+            game.furthest = Math.max(Number(game.furthest) || 0, pagePosition());
             return true;
         }
     } catch (error) {
@@ -114,7 +131,7 @@ function renderChapter() {
         button.addEventListener("click", () => {
             if (!checkbox.checked) return;
 
-            game.completed = [1];
+            if (!game.completed.includes(1)) game.completed.push(1);
             game.chapter = 2;
             game.phase = "intro";
 
@@ -190,7 +207,8 @@ function renderChapter() {
         renderChapterSix(panel);
     }
 
-    appendTestingBackButton(panel);
+    restorePageAnswers(panel);
+    appendBackButton(panel);
     appendTestingSkipButton(panel);
 
     window.scrollTo(0, 0);
@@ -221,6 +239,8 @@ document.getElementById("loginForm")
         game.chapter = 1;
         game.phase = "intro";
         game.completed = [];
+        game.answers = {};
+        game.furthest = 0;
 
         saveProgress();
         renderChapter();
@@ -234,7 +254,7 @@ function renderWelcome() {
         <h2>Před zahájením vyšetřování</h2>
         <p class="chapter-text">Čeká Vás interaktivní historická detektivní hra, při níž budete pracovat s obsahem své zásilky a dochovanými archivními záznamy.</p>
         <p class="chapter-text">Připravte si dokumenty a předměty ze zásilky a postupujte podle pokynů digitálního archivu.</p>
-        <p class="chapter-text">Doporučujeme vyhradit si přibližně <strong>60–120 minut</strong>. Vyšetřování můžete kdykoliv přerušit a později v něm pokračovat na stejném zařízení a ve stejném prohlížeči.</p>
+        <p class="chapter-text">Vyšetřování můžete kdykoliv přerušit a později v něm pokračovat na stejném zařízení a ve stejném prohlížeči.</p>
         <button id="welcomeNext">Vstoupit do archivu</button>`;
     loginContent.forEach(element => { element.hidden = true; });
     panel.prepend(welcome);
@@ -387,32 +407,85 @@ function renderChapterTwo(panel) {
 }
 
 
-// Temporary testing navigation. Set to false before release.
-function appendTestingBackButton(panel) {
-    const enabled = TESTING_MODE;
-    if (!enabled || game.chapter === 1) return;
+// Keep answers separate for each screen, even while reviewing past chapters.
+function restorePageAnswers(panel) {
+    const key = game.chapter + ":" + (game.phase || "intro");
+    const fields = Array.from(panel.querySelectorAll("input, select, textarea"));
+    if (!fields.length) return;
+    const fieldKey = field => field.type === "radio" ? field.name + ":" + field.value : field.id || field.name;
+    const isChoice = field => field.type === "checkbox" || field.type === "radio";
+    const saved = (game.answers || {})[key] || {};
+    const passed = pagePosition() < game.furthest;
+    fields.forEach(field => {
+        if (Object.prototype.hasOwnProperty.call(saved, fieldKey(field))) {
+            if (isChoice(field)) field.checked = saved[fieldKey(field)];
+            else field.value = saved[fieldKey(field)];
+        } else if (passed && field.type === "checkbox") {
+            field.checked = true;
+        }
+        if (field.type === "checkbox") field.dispatchEvent(new Event("change"));
+    });
 
+    const remember = () => {
+        game.answers = game.answers || {};
+        game.answers[key] = Object.fromEntries(fields.map(field =>
+            [fieldKey(field), isChoice(field) ? field.checked : field.value]));
+        saveProgress();
+    };
+    fields.forEach(field => {
+        field.addEventListener("input", remember);
+        field.addEventListener("change", remember);
+    });
+
+    const form = panel.querySelector("form");
+    if (form) {
+        if (passed) {
+            // A previously passed verification is not required again.
+            fields.forEach(field => {
+                if (isChoice(field) || field.tagName === "SELECT") field.disabled = true;
+                else field.readOnly = true;
+            });
+            const message = form.querySelector("#message");
+            if (message) message.textContent = Object.keys(saved).length
+                ? "Ověření již bylo úspěšně dokončeno. Postup je uložen."
+                : "Tento krok již byl dokončen. Dříve zadané odpovědi nejsou k dispozici.";
+            const next = form.querySelector('button[type="submit"]');
+            if (next) {
+                next.type = "button";
+                next.textContent = "Pokračovat";
+                next.addEventListener("click", () => {
+                    const phases = chapterPhases(game.chapter);
+                    advancePhase(phases[phases.indexOf(game.phase) + 1]);
+                });
+            }
+            // Prevent implicit submission (e.g. Enter) on reviewed forms.
+            form.addEventListener("submit", event => {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }, true);
+        } else {
+            // Capture before the verification handler changes the current screen.
+            form.addEventListener("submit", remember, true);
+        }
+    }
+}
+
+function appendBackButton(panel) {
+    if (game.chapter === 1) return;
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = "← Zpět";
     button.style.cssText = "margin-top:24px;background:transparent;color:var(--gold-light);border:1px solid var(--border);";
     button.addEventListener("click", () => {
-        const phases = game.chapter === 4
-            ? ["intro", "map", "documents", "protocol", "conclusion"]
-            : game.chapter === 5
-                ? ["intro", "catalog", "reveal", "documents", "protocol", "testimony", "conclusion"]
-                : game.chapter === 6
-                    ? ["intro", "envelope", "epilogue", "closed"]
-                    : ["intro", "documents", "protocol", "conclusion"];
+        const phases = chapterPhases(game.chapter);
         const index = phases.indexOf(game.phase || "intro");
         if (index > 0) {
             game.phase = phases[index - 1];
         } else {
             game.chapter -= 1;
-            game.phase = game.chapter === 1 ? "intro" : "conclusion";
+            const previous = chapterPhases(game.chapter);
+            game.phase = previous[previous.length - 1];
         }
-        const lastCompleted = ["conclusion", "testimony", "closed"].includes(game.phase) ? game.chapter : game.chapter - 1;
-        game.completed = Array.from({length: lastCompleted}, (_, i) => i + 1);
         saveProgress();
         renderChapter();
     });
